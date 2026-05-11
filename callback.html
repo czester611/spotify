@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<title>Spotify Remote – Autoryzacja</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #191414;
+    color: #fff;
+    font-family: sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 24px;
+  }
+  h1 { color: #1DB954; font-size: 2rem; margin-bottom: 8px; }
+  p  { color: #B3B3B3; margin-bottom: 24px; }
+  #code-box {
+    background: #282828;
+    border: 2px solid #1DB954;
+    border-radius: 8px;
+    padding: 16px 24px;
+    font-family: monospace;
+    font-size: 0.85rem;
+    word-break: break-all;
+    max-width: 640px;
+    width: 100%;
+    margin-bottom: 16px;
+    color: #1DB954;
+  }
+  button {
+    background: #1DB954;
+    color: #000;
+    border: none;
+    border-radius: 24px;
+    padding: 12px 32px;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  button:hover { background: #17a349; }
+  #error { color: #e22; font-size: 1.1rem; }
+  #step {
+    margin-top: 32px;
+    color: #B3B3B3;
+    font-size: 0.9rem;
+    text-align: center;
+    max-width: 480px;
+  }
+  code { background: #282828; padding: 2px 6px; border-radius: 4px; color: #fff; }
+</style>
+</head>
+<body>
+<div id="ok" style="display:none; width:100%; max-width:640px; align-items:center; flex-direction:column; display:none">
+  <h1>✓ Zalogowano!</h1>
+  <p>Skopiuj poniższy kod i wklej go do terminala w miejscu gdzie czeka setup.py</p>
+  <div id="code-box">–</div>
+  <button onclick="copy()">Kopiuj kod</button>
+  <div id="step">
+    W terminalu wklej kod i naciśnij <code>Enter</code>.<br>
+    Potem możesz zamknąć tę kartę.
+  </div>
+</div>
+<div id="err" style="display:none">
+  <h1>Błąd</h1>
+  <p id="error"></p>
+</div>
+<div id="loading">
+  <h1>Spotify Remote</h1>
+  <p>Przetwarzanie autoryzacji…</p>
+</div>
+
+<script>
+  var params = new URLSearchParams(window.location.search);
+  var code  = params.get("code");
+  var error = params.get("error");
+
+  document.getElementById("loading").style.display = "none";
+
+  if (code) {
+    document.getElementById("ok").style.display = "flex";
+    document.getElementById("code-box").textContent = code;
+  } else if (error) {
+    document.getElementById("err").style.display = "block";
+    document.getElementById("error").textContent = "Spotify zwróciło błąd: " + error;
+  } else {
+    document.getElementById("err").style.display = "block";
+    document.getElementById("error").textContent = "Brak parametru 'code' w URL.";
+  }
+
+  function copy() {
+    navigator.clipboard.writeText(code).then(function() {
+      document.querySelector("button").textContent = "Skopiowano ✓";
+    });
+  }
+</script>
+</body>
+</html>
